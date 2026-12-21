@@ -35,7 +35,7 @@ private func observe(consequence: Reaction<Int, Int, Void>, from state: Int) -> 
     var state = state
     consequence.mutation.runEndoMut(&state)
     let post = PostReducerContext<Int, Void>(environment: (), getter: { state })
-    return (state, emitted(consequence.produce.runReader(post)))
+    return (state, emitted(consequence.produce.run(post)))
 }
 
 @Suite("Consequence — Monoid laws")
@@ -69,7 +69,7 @@ struct BehaviorLawTests {
         var state = state
         consequence.mutation.runEndoMut(&state)
         let post = PostReducerContext<Int, Void>(environment: (), getter: { state })
-        return (state, emitted(consequence.produce.runReader(post)))
+        return (state, emitted(consequence.produce.run(post)))
     }
 
     @Test func associativity() {
@@ -101,7 +101,7 @@ struct MiddlewareLawTests {
         let pre = PreReducerContext<Int>(source: anySource, getter: { state })
         let reader = middleware.handle(action, pre)
         let post = PostReducerContext<Int, Void>(environment: (), getter: { state })
-        return emitted(reader.runReader(post))
+        return emitted(reader.run(post))
     }
 
     @Test func associativity() {

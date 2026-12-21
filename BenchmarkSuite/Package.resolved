@@ -1,13 +1,13 @@
 {
-  "originHash" : "9291262edddf12e9ba36132341a5939d57be087d43dd2d6271259bbfbef3f67b",
+  "originHash" : "3cb68adc2b608517568db7fd5b987715f1a5f79cfe33263c4e99e07931eaa8a8",
   "pins" : [
     {
       "identity" : "fp",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/luizmb/FP.git",
       "state" : {
-        "revision" : "a825632d12443a554c53039f8871d1fc59f687f1",
-        "version" : "3.0.0"
+        "revision" : "9d9f1cb32a1e959888d4b0e46406920b19d5a4bf",
+        "version" : "4.0.0"
       }
     },
     {
@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/luizmb/Hourglass.git",
       "state" : {
-        "revision" : "c122a98281bdd61a1c231c111fe643e49a6eaa9c",
-        "version" : "1.0.1"
+        "revision" : "bb477bd9ae69ba88083cde99a3fe4a7f304961e2",
+        "version" : "1.1.0"
       }
     },
     {

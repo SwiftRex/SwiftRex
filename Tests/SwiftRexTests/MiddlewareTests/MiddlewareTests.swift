@@ -24,7 +24,7 @@ private func dispatch<A: Sendable, S: Sendable, E: Sendable>(
 ) -> Effect<A> {
     let preCtx = PreReducerContext<S>(source: anySource, getter: { state })
     let postCtx = PostReducerContext<S, E>(environment: env, getter: { state })
-    return middleware.handle(action, preCtx).runReader(postCtx)
+    return middleware.handle(action, preCtx).run(postCtx)
 }
 
 @MainActor
@@ -112,7 +112,7 @@ struct MiddlewareLiftActionTests {
         let received = LockProtected([GA]())
         subscribeAll(
             sut.handle(GA(local: 4, other: nil), PreReducerContext(source: anySource, getter: { 0 }))
-                .runReader(PostReducerContext(environment: (), getter: { 0 }))
+                .run(PostReducerContext(environment: (), getter: { 0 }))
         ) { d in received.mutate { $0.append(d.action) } }
         #expect(received.value.first?.local == 8)
     }
@@ -120,7 +120,7 @@ struct MiddlewareLiftActionTests {
     @Test func nonMatchingActionProducesEmptyEffect() {
         let sut = doubler.liftAction(prism)
         let effect = sut.handle(GA(local: nil, other: "x"), PreReducerContext(source: anySource, getter: { 0 }))
-            .runReader(PostReducerContext(environment: (), getter: { 0 }))
+            .run(PostReducerContext(environment: (), getter: { 0 }))
         #expect(effect.components.isEmpty)
     }
 
@@ -129,7 +129,7 @@ struct MiddlewareLiftActionTests {
         let received = LockProtected([GA]())
         subscribeAll(
             sut.handle(GA(local: 3, other: nil), PreReducerContext(source: anySource, getter: { 0 }))
-                .runReader(PostReducerContext(environment: (), getter: { 0 }))
+                .run(PostReducerContext(environment: (), getter: { 0 }))
         ) { d in received.mutate { $0.append(d.action) } }
         // review(3*2) → GA(local: 6, other: nil)
         #expect(received.value.first?.local == 6)
@@ -155,7 +155,7 @@ struct MiddlewareLiftStateTests {
         let received = LockProtected([Int]())
         subscribeAll(
             sut.handle(0, PreReducerContext(source: anySource, getter: { GS(local: 55, other: 0) }))
-                .runReader(PostReducerContext(environment: (), getter: { GS(local: 55, other: 0) }))
+                .run(PostReducerContext(environment: (), getter: { GS(local: 55, other: 0) }))
         ) { d in received.mutate { $0.append(d.action) } }
         #expect(received.value == [55])
     }
@@ -166,7 +166,7 @@ struct MiddlewareLiftStateTests {
         let received = LockProtected([Int]())
         subscribeAll(
             sut.handle(0, PreReducerContext(source: anySource, getter: { GS(local: 77, other: 0) }))
-                .runReader(PostReducerContext(environment: (), getter: { GS(local: 77, other: 0) }))
+                .run(PostReducerContext(environment: (), getter: { GS(local: 77, other: 0) }))
         ) { d in received.mutate { $0.append(d.action) } }
         #expect(received.value == [77])
     }
@@ -177,7 +177,7 @@ struct MiddlewareLiftStateTests {
         let received = LockProtected([Int]())
         subscribeAll(
             sut.handle(0, PreReducerContext<Int?>(source: anySource, getter: { nil }))
-                .runReader(PostReducerContext<Int?, Void>(environment: (), getter: { nil }))
+                .run(PostReducerContext<Int?, Void>(environment: (), getter: { nil }))
         ) { d in received.mutate { $0.append(d.action) } }
         #expect(received.value.isEmpty)
     }
@@ -195,7 +195,7 @@ struct MiddlewareLiftEnvironmentTests {
         let received = LockProtected([Int]())
         subscribeAll(
             sut.handle(0, PreReducerContext(source: anySource, getter: { 0 }))
-                .runReader(PostReducerContext(environment: GE(sub: 33, other: ""), getter: { 0 }))
+                .run(PostReducerContext(environment: GE(sub: 33, other: ""), getter: { 0 }))
         ) { d in received.mutate { $0.append(d.action) } }
         #expect(received.value == [33])
     }
@@ -224,7 +224,7 @@ struct MiddlewareLiftStateATTests {
         let received = LockProtected([Int]())
         subscribeAll(
             sut.handle(0, PreReducerContext<Int?>(source: anySource, getter: { .some(55) }))
-                .runReader(PostReducerContext<Int?, Void>(environment: (), getter: { .some(55) }))
+                .run(PostReducerContext<Int?, Void>(environment: (), getter: { .some(55) }))
         ) { d in received.mutate { $0.append(d.action) } }
         #expect(received.value == [55])
     }
@@ -234,7 +234,7 @@ struct MiddlewareLiftStateATTests {
         let received = LockProtected([Int]())
         subscribeAll(
             sut.handle(0, PreReducerContext<Int?>(source: anySource, getter: { nil }))
-                .runReader(PostReducerContext<Int?, Void>(environment: (), getter: { nil }))
+                .run(PostReducerContext<Int?, Void>(environment: (), getter: { nil }))
         ) { d in received.mutate { $0.append(d.action) } }
         #expect(received.value.isEmpty)
     }
@@ -259,7 +259,7 @@ struct MiddlewareCombinedLiftTests {
         let received = LockProtected([GA]())
         subscribeAll(
             sut.handle(GA(local: 2, other: nil), PreReducerContext(source: anySource, getter: { GS() }))
-                .runReader(PostReducerContext(environment: GE(sub: 3, other: ""), getter: { GS() }))
+                .run(PostReducerContext(environment: GE(sub: 3, other: ""), getter: { GS() }))
         ) { d in received.mutate { $0.append(d.action) } }
         // action=2 + env=3 = 5, wrapped via review → GA(local: 5)
         #expect(received.value.first?.local == 5)
@@ -271,7 +271,7 @@ struct MiddlewareCombinedLiftTests {
         let received = LockProtected([GA]())
         subscribeAll(
             sut.handle(GA(local: 1, other: nil), PreReducerContext(source: anySource, getter: { GS() }))
-                .runReader(PostReducerContext(environment: GE(sub: 4, other: ""), getter: { GS() }))
+                .run(PostReducerContext(environment: GE(sub: 4, other: ""), getter: { GS() }))
         ) { d in received.mutate { $0.append(d.action) } }
         #expect(received.value.first?.local == 5)
     }
@@ -283,7 +283,7 @@ struct MiddlewareCombinedLiftTests {
                 .environment { (ge: GE) in ge.sub }
         )
         let effect = sut.handle(GA(local: nil, other: "x"), PreReducerContext(source: anySource, getter: { GS() }))
-            .runReader(PostReducerContext(environment: GE(sub: 0, other: ""), getter: { GS() }))
+            .run(PostReducerContext(environment: GE(sub: 0, other: ""), getter: { GS() }))
         #expect(effect.components.isEmpty)
     }
 }
@@ -307,7 +307,7 @@ struct MiddlewareContextTimingTests {
         stateBox.set(10) // mutate after handle captures pre-state
         let received = LockProtected([Int]())
         let postCtx = PostReducerContext<Int, Void>(environment: (), getter: { stateBox.value })
-        subscribeAll(reader.runReader(postCtx)) { d in received.mutate { $0.append(d.action) } }
+        subscribeAll(reader.run(postCtx)) { d in received.mutate { $0.append(d.action) } }
         // pre=0, post=10 → 0+10=10
         #expect(received.value == [10])
     }

@@ -204,7 +204,7 @@ extension Reducer: Semigroup {
     ///
     /// Overrides the default `Semigroup` fold so `@ReducerBuilder` and the free `sconcat`/`compose`
     /// build one flat unit list instead of `combine`-ing pairwise (which would be O(n²)).
-    public static func sconcat(_ first: Reducer, _ rest: [Reducer]) -> Reducer {
+    public static func sconcat(_ first: Reducer, _ rest: ArraySlice<Reducer>) -> Reducer {
         Reducer(units: rest.reduce(into: first.units) { $0 += $1.units })
     }
 }
@@ -324,7 +324,7 @@ extension Reducer {
     ///   - others: Additional reducers to compose in order.
     /// - Returns: The sequential composition of `first` followed by each element of `others`.
     public static func compose(_ first: Reducer, _ others: Reducer...) -> Reducer {
-        sconcat(first, others)
+        sconcat(first, others[...])
     }
 }
 

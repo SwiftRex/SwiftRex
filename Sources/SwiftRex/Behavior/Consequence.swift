@@ -41,7 +41,7 @@ import DataStructure
 /// 1. **Phase 1** — the reaction is produced from the action and a ``PreReducerContext`` (pre-mutation
 ///    state). Nothing has changed yet.
 /// 2. **Phase 2** — `mutation.runEndoMut(&state)` runs. All state changes happen here, on `@MainActor`.
-/// 3. **Phase 3** — `produce.runReader(postCtx)` runs. ``PostReducerContext/liveState`` read here
+/// 3. **Phase 3** — `produce.run(postCtx)` runs. ``PostReducerContext/liveState`` read here
 ///    returns this cycle's post-mutation state.
 ///
 /// ## Monoid: sequential mutations, parallel effects
@@ -139,7 +139,7 @@ public struct Reaction<Action: Sendable, State: Sendable, Environment: Sendable>
     public func produce(
         _ f: @escaping @Sendable (PostReducerContext<State, Environment>) -> Effect<Action>
     ) -> Self {
-        Self(mutation: mutation, produce: Reader { ctx in .combine(produce.runReader(ctx), f(ctx)) })
+        Self(mutation: mutation, produce: Reader { ctx in .combine(produce.run(ctx), f(ctx)) })
     }
 }
 
@@ -158,7 +158,7 @@ extension Reaction: Semigroup {
     public static func combine(_ lhs: Self, _ rhs: Self) -> Self {
         Self(
             mutation: .combine(lhs.mutation, rhs.mutation),
-            produce: Reader { ctx in .combine(lhs.produce.runReader(ctx), rhs.produce.runReader(ctx)) }
+            produce: Reader { ctx in .combine(lhs.produce.run(ctx), rhs.produce.run(ctx)) }
         )
     }
 }

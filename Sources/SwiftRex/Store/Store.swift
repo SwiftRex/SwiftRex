@@ -20,7 +20,7 @@ import Hourglass
 /// 1. behavior.handle(action, stateAccess) — all Behaviors; stateAccess = pre-mutation state
 /// 2. consequence.mutation.runEndoMut(&state) — zero-copy inout; refcount stays at 1
 ///    stateStream observers receive the new state (skipped for a provably unchanged action)
-/// 3. consequence.produce.runReader(env) — Reader runs; stateAccess = post-mutation state
+/// 3. consequence.produce.run(env) — Reader runs; stateAccess = post-mutation state
 /// 4. engine.schedule(component) per component — action-driven effects (produce / Cmd)
 /// 5. engine.reconcile(behavior.supervisor(state)) — state-driven channels (Sub); only if state changed
 /// ```
@@ -208,7 +208,7 @@ public final class Store<Action: Sendable, State: Sendable, Environment: Sendabl
     /// never reads state here, no matter how many channels other features keep.
     private func reconcileSupervised() {
         guard let supervisor = behavior.supervisor else { return } // nil ⇒ nothing supervises (bypass)
-        engine.reconcile(supervisor(state).runReader(environment).map { $0.reconcileEntry })
+        engine.reconcile(supervisor(state).run(environment).map { $0.reconcileEntry })
     }
 
     /// Creates a `Store` with a ``Reducer`` only (no side effects, `Environment == Void`).

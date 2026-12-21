@@ -54,7 +54,7 @@ extension Middleware {
                     .map { (eff: Effect<Action>) in
                         eff.map { embed($0, resolved.id) }.scopedToElement(element)
                     }
-                    .contramapEnvironment { $0.compactMap(traversal.preview) }
+                    .contramap { $0.compactMap(traversal.preview) }
             },
             // For each element, run its supervisor, re-embed the channel actions, and stamp the
             // channel ids per-element (so element A's `"socket"` ≠ element B's `"socket"`).
@@ -66,7 +66,7 @@ extension Middleware {
                     }
                     return Reader { env in
                         perElement.flatMap { p in
-                            p.keep.runReader(env).map { $0.mapAction { embed($0, p.id) }.scopedToElement(p.element) }
+                            p.keep.run(env).map { $0.mapAction { embed($0, p.id) }.scopedToElement(p.element) }
                         }
                     }
                 }

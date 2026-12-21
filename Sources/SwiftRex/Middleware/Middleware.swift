@@ -67,7 +67,7 @@ public struct Middleware<Action: Sendable, State: Sendable, Environment: Sendabl
                 // Capture each reaction's produce reader on @MainActor (phase 1); the combined
                 // Reader merges them lazily in phase 3 — no eager effect evaluation.
                 let readers = reactions.map { $0(action, context).produce }
-                return Reader { ctx in readers.reduce(Effect.empty) { .combine($0, $1.runReader(ctx)) } }
+                return Reader { ctx in readers.reduce(Effect.empty) { .combine($0, $1.run(ctx)) } }
             }
         }
         if supervisions.isEmpty {
@@ -75,7 +75,7 @@ public struct Middleware<Action: Sendable, State: Sendable, Environment: Sendabl
         } else {
             supervisor = { @MainActor state in
                 let keeps = supervisions.map { $0(state) }
-                return Reader { env in keeps.flatMap { $0.runReader(env) } }
+                return Reader { env in keeps.flatMap { $0.run(env) } }
             }
         }
     }
