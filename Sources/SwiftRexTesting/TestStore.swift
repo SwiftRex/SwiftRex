@@ -461,7 +461,7 @@ public final class TestStore<Action: Sendable, State: Sendable & Equatable, Envi
     /// recreated or cancelled exactly as the production `Store` does. Their output lands in ``receivedActions``.
     private func reconcileSupervised() {
         guard let supervisor = behavior.supervisor else { return }
-        engine.reconcile(supervisor(state).runReader(environment).map { $0.reconcileEntry })
+        engine.reconcile(supervisor(state).run(environment).map { $0.reconcileEntry })
     }
 
     private func assertState(

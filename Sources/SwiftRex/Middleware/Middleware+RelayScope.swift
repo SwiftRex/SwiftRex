@@ -40,7 +40,7 @@ extension Middleware {
             handle: { action, context in
                 guard let before = context.stateBefore, scope.state.preview(before) != nil else { return Reader { _ in .empty } }
                 return self.handle(action, context.compactMap(traversal.preview))
-                    .contramapEnvironment { $0.compactMap(traversal.preview) }
+                    .contramap { $0.compactMap(traversal.preview) }
             },
             supervisor: supervisor.map { inner in
                 { @MainActor @Sendable (state: S.Global) in traversal.preview(state).map { inner($0) } ?? Reader { _ in [] } }

@@ -54,7 +54,7 @@ extension Behavior {
                         mutation: c.mutation.map { traversal.lift($0) },
                         produce: c.produce
                             .map { (eff: Effect<Action>) in eff.map { embed($0, id) }.scopedToElement(scope) }
-                            .contramapEnvironment { $0.compactMap(traversal.preview) }
+                            .contramap { $0.compactMap(traversal.preview) }
                     )
                 }
                 return reactions.reduce(.doNothing, Reaction.combine)
@@ -70,7 +70,7 @@ extension Behavior {
                     }
                     return Reader { env in
                         perElement.flatMap { p in
-                            p.keep.runReader(env).map { $0.mapAction { embed($0, p.id) }.scopedToElement(p.element) }
+                            p.keep.run(env).map { $0.mapAction { embed($0, p.id) }.scopedToElement(p.element) }
                         }
                     }
                 }

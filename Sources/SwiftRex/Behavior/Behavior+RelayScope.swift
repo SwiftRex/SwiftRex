@@ -61,7 +61,7 @@ extension Behavior {
                 let c = self.handle(action, context.compactMap(traversal.preview))
                 return Reaction(
                     mutation: c.mutation.map { traversal.lift($0) },
-                    produce: c.produce.contramapEnvironment { $0.compactMap(traversal.preview) }
+                    produce: c.produce.contramap { $0.compactMap(traversal.preview) }
                 )
             },
             supervisor: supervisor.map { inner in

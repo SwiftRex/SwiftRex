@@ -43,9 +43,9 @@ extension Middleware {
                         let scope = AnyHashableSendable(id)
                         return self.handle(local, context.compactMap(traversal.preview))
                             .map { (eff: Effect<Action>) in eff.map { embed($0, id) }.scopedToElement(scope) }
-                            .contramapEnvironment { $0.compactMap(traversal.preview) }
+                            .contramap { $0.compactMap(traversal.preview) }
                     }
-                return Reader { ctx in readers.map { $0.runReader(ctx) }.reduce(.empty, Effect.combine) }
+                return Reader { ctx in readers.map { $0.run(ctx) }.reduce(.empty, Effect.combine) }
             },
             // Fan-out the supervise axis the same way the action axis fans out: every present
             // element keeps its own channels, re-embedded and stamped per-element. The reconciler
@@ -58,7 +58,7 @@ extension Middleware {
                     }
                     return Reader { env in
                         perElement.flatMap { p in
-                            p.keep.runReader(env).map { $0.mapAction { embed($0, p.id) }.scopedToElement(p.element) }
+                            p.keep.run(env).map { $0.mapAction { embed($0, p.id) }.scopedToElement(p.element) }
                         }
                     }
                 }

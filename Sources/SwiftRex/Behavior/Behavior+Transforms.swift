@@ -69,7 +69,7 @@ extension Behavior {
     /// - To lift the returned `EndoMut<State>` through the key path so it mutates the correct
     ///   property inside `GlobalState`.
     /// - To project the `PostReducerContext<GlobalState, Environment>` to
-    ///   `PostReducerContext<State, Environment>` (post-mutation reads via `contramapEnvironment`
+    ///   `PostReducerContext<State, Environment>` (post-mutation reads via `contramap`
     ///   on the returned `Reader`).
     ///
     /// ```swift
@@ -89,7 +89,7 @@ extension Behavior {
                 let c = self.handle(action, context.map { $0[keyPath: keyPath] })
                 return Reaction(
                     mutation: c.mutation.map { lens(keyPath).lift($0) },
-                    produce: c.produce.contramapEnvironment { $0.map { $0[keyPath: keyPath] } }
+                    produce: c.produce.contramap { $0.map { $0[keyPath: keyPath] } }
                 )
             },
             supervisor: supervisor.map { inner in { @MainActor @Sendable (state: GlobalState) in inner(state[keyPath: keyPath]) } }
@@ -117,7 +117,7 @@ extension Behavior {
                 let c = self.handle(action, context.map(stateLens.get))
                 return Reaction(
                     mutation: c.mutation.map { stateLens.lift($0) },
-                    produce: c.produce.contramapEnvironment { $0.map(stateLens.get) }
+                    produce: c.produce.contramap { $0.map(stateLens.get) }
                 )
             },
             supervisor: supervisor.map { inner in { @MainActor @Sendable (state: GlobalState) in inner(stateLens.get(state)) } }
@@ -147,7 +147,7 @@ extension Behavior {
                 let c = self.handle(action, context.compactMap(statePrism.preview))
                 return Reaction(
                     mutation: c.mutation.map { statePrism.lift($0) },
-                    produce: c.produce.contramapEnvironment { $0.compactMap(statePrism.preview) }
+                    produce: c.produce.contramap { $0.compactMap(statePrism.preview) }
                 )
             },
             // Sub-state absent → supervise nothing, so the reconciler cancels the feature's channels.
@@ -181,7 +181,7 @@ extension Behavior {
                 let c = self.handle(action, context.compactMap(traversal.preview))
                 return Reaction(
                     mutation: c.mutation.map { traversal.lift($0) },
-                    produce: c.produce.contramapEnvironment { $0.compactMap(traversal.preview) }
+                    produce: c.produce.contramap { $0.compactMap(traversal.preview) }
                 )
             },
             // Focus absent → supervise nothing, so the reconciler cancels the feature's channels.
@@ -216,9 +216,9 @@ extension Behavior {
         Behavior<Action, State, GlobalEnvironment>(
             handle: { action, context in
                 let c = self.handle(action, context)
-                return Reaction(mutation: c.mutation, produce: c.produce.contramapEnvironment { $0.mapEnvironment(f) })
+                return Reaction(mutation: c.mutation, produce: c.produce.contramap { $0.mapEnvironment(f) })
             },
-            supervisor: supervisor.map { inner in { @MainActor @Sendable (state: State) in inner(state).contramapEnvironment(f) } }
+            supervisor: supervisor.map { inner in { @MainActor @Sendable (state: State) in inner(state).contramap(f) } }
         )
     }
 }

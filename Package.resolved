@@ -1,13 +1,13 @@
 {
-  "originHash" : "456349ab2691ab18665158377383f684c50facd2c34b843bbbb2077fd89e75a5",
+  "originHash" : "473c9d5e36411c9642f13cd1bca83a66433c1b4d811ff34d9158860f03cc8673",
   "pins" : [
     {
       "identity" : "fp",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/luizmb/FP.git",
       "state" : {
-        "revision" : "a825632d12443a554c53039f8871d1fc59f687f1",
-        "version" : "3.0.0"
+        "revision" : "9d9f1cb32a1e959888d4b0e46406920b19d5a4bf",
+        "version" : "4.0.0"
       }
     },
     {
@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/luizmb/Hourglass.git",
       "state" : {
-        "revision" : "c122a98281bdd61a1c231c111fe643e49a6eaa9c",
-        "version" : "1.0.1"
+        "revision" : "bb477bd9ae69ba88083cde99a3fe4a7f304961e2",
+        "version" : "1.1.0"
       }
     },
     {
@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/luizmb/ReactiveConcurrency.git",
       "state" : {
-        "revision" : "2afd10d5b4e7d2700589d33047fcfaae66827212",
-        "version" : "2.1.0"
+        "revision" : "824590817c1061a5257d74916f4552852b4c4818",
+        "version" : "3.0.0"
       }
     },
     {

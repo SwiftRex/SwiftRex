@@ -60,7 +60,7 @@ struct MiddlewareLiftCollectionTests {
         state: AppState
     ) -> Effect<AppAction> {
         sut.handle(action, PreReducerContext(source: Self.anySource, getter: { state }))
-            .runReader(PostReducerContext(environment: (), getter: { state }))
+            .run(PostReducerContext(environment: (), getter: { state }))
     }
 
     // MARK: - Output action re-embedding

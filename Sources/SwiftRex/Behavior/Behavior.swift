@@ -27,7 +27,7 @@ import DataStructure
 /// ```
 /// Phase 1: handle(action, preCtx) — fold all reactions, pre-mutation state
 /// Phase 2: reaction.mutation.runEndoMut(&state) — all mutations, zero-copy inout
-/// Phase 3: reaction.produce.runReader(postCtx) — all effects, post-mutation state
+/// Phase 3: reaction.produce.run(postCtx) — all effects, post-mutation state
 /// Phase 5: reconcile(supervisor(state)) — state-driven channels, diffed
 /// ```
 ///
@@ -123,7 +123,7 @@ public struct Behavior<Action: Sendable, State: Sendable, Environment: Sendable>
         } else {
             supervisor = { @MainActor state in
                 let keeps = supervisions.map { $0(state) } // resolve each on @MainActor
-                return Reader { env in keeps.flatMap { $0.runReader(env) } }
+                return Reader { env in keeps.flatMap { $0.run(env) } }
             }
         }
     }
@@ -272,7 +272,7 @@ extension Behavior: Semigroup {
     }
 
     /// Flattens a non-empty run of behaviors in a single pass — O(total consequences), no nesting.
-    public static func sconcat(_ first: Behavior, _ rest: [Behavior]) -> Behavior {
+    public static func sconcat(_ first: Behavior, _ rest: ArraySlice<Behavior>) -> Behavior {
         Behavior(consequences: rest.reduce(into: first.consequences) { $0 += $1.consequences })
     }
 }

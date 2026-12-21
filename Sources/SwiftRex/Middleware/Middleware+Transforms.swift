@@ -41,7 +41,7 @@ extension Middleware {
     ///
     /// The `PreReducerContext<GlobalState>` is projected to `PreReducerContext<State>` using
     /// `f` via ``PreReducerContext/map(_:)``. The same projection is applied in
-    /// ``PostReducerContext`` (via `contramapEnvironment` on the returned `Reader`) so the
+    /// ``PostReducerContext`` (via `contramap` on the returned `Reader`) so the
     /// middleware sees the correct post-mutation state in phase 3. Because ``Middleware`` is
     /// read-only on state, only the `get` direction is needed.
     ///
@@ -57,7 +57,7 @@ extension Middleware {
         _ f: @escaping @Sendable (GlobalState) -> State
     ) -> Middleware<Action, GlobalState, Environment> {
         Middleware<Action, GlobalState, Environment>(
-            handle: { action, context in self.handle(action, context.map(f)).contramapEnvironment { $0.map(f) } },
+            handle: { action, context in self.handle(action, context.map(f)).contramap { $0.map(f) } },
             supervisor: supervisor.map { inner in { @MainActor @Sendable (state: GlobalState) in inner(f(state)) } }
         )
     }
@@ -96,7 +96,7 @@ extension Middleware {
     ) -> Middleware<Action, GlobalState, Environment> {
         Middleware<Action, GlobalState, Environment>(
             handle: { action, context in
-                self.handle(action, context.compactMap(prism.preview)).contramapEnvironment { $0.compactMap(prism.preview) }
+                self.handle(action, context.compactMap(prism.preview)).contramap { $0.compactMap(prism.preview) }
             },
             supervisor: supervisor.map { inner in
                 { @MainActor @Sendable (state: GlobalState) in prism.preview(state).map { inner($0) } ?? Reader { _ in [] } }
@@ -123,7 +123,7 @@ extension Middleware {
     ) -> Middleware<Action, GlobalState, Environment> {
         Middleware<Action, GlobalState, Environment>(
             handle: { action, context in
-                self.handle(action, context.compactMap(traversal.preview)).contramapEnvironment { $0.compactMap(traversal.preview) }
+                self.handle(action, context.compactMap(traversal.preview)).contramap { $0.compactMap(traversal.preview) }
             },
             supervisor: supervisor.map { inner in
                 { @MainActor @Sendable (state: GlobalState) in traversal.preview(state).map { inner($0) } ?? Reader { _ in [] } }
@@ -150,8 +150,8 @@ extension Middleware {
         _ f: @escaping @Sendable (GlobalEnvironment) -> Environment
     ) -> Middleware<Action, State, GlobalEnvironment> {
         Middleware<Action, State, GlobalEnvironment>(
-            handle: { action, context in self.handle(action, context).contramapEnvironment { $0.mapEnvironment(f) } },
-            supervisor: supervisor.map { inner in { @MainActor @Sendable (state: State) in inner(state).contramapEnvironment(f) } }
+            handle: { action, context in self.handle(action, context).contramap { $0.mapEnvironment(f) } },
+            supervisor: supervisor.map { inner in { @MainActor @Sendable (state: State) in inner(state).contramap(f) } }
         )
     }
 }

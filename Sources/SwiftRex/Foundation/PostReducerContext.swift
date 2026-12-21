@@ -66,14 +66,14 @@
 ///
 /// `PostReducerContext` is a **Functor** on both `State` (via ``map(_:)`` and ``compactMap(_:)``)
 /// and on `Environment` (via ``mapEnvironment(_:)``). Lifting operations use these inside
-/// `contramapEnvironment` on `Reader` to project the axes the feature actually needs:
+/// `contramap` on `Reader` to project the axes the feature actually needs:
 ///
 /// ```swift
 /// // Project state axis only:
-/// c.effect.contramapEnvironment { $0.map { $0.authState } }
+/// c.effect.contramap { $0.map { $0.authState } }
 ///
 /// // Project environment axis only:
-/// c.effect.contramapEnvironment { $0.mapEnvironment { $0.auth } }
+/// c.effect.contramap { $0.mapEnvironment { $0.auth } }
 /// ```
 public struct PostReducerContext<State: Sendable, Environment: Sendable>: Sendable {
     // MARK: - Public
@@ -116,7 +116,7 @@ extension PostReducerContext {
     /// to the post-mutation state on each read.
     ///
     /// ```swift
-    /// c.effect.contramapEnvironment { $0.map { $0.authState } }
+    /// c.effect.contramap { $0.map { $0.authState } }
     /// ```
     ///
     /// - Parameter f: A `@Sendable` transformation from `State` to `LocalState`.
@@ -133,7 +133,7 @@ extension PostReducerContext {
     /// returns `nil`.
     ///
     /// ```swift
-    /// c.effect.contramapEnvironment { $0.compactMap(AppState.prism.loggedIn.preview) }
+    /// c.effect.contramap { $0.compactMap(AppState.prism.loggedIn.preview) }
     /// ```
     ///
     /// - Parameter f: A `@Sendable` partial transformation from `State` to `LocalState?`.
@@ -152,12 +152,12 @@ extension PostReducerContext {
     /// Transforms the environment inside this context using a projection function.
     ///
     /// Used by lifting operations when narrowing the environment from a global to a local type.
-    /// Primarily used inside `contramapEnvironment` on `Reader` to project the environment axis:
+    /// Primarily used inside `contramap` on `Reader` to project the environment axis:
     ///
     /// ```swift
     /// // liftEnvironment: Reader<PostReducerContext<State, LocalEnv>, _> →
     /// // Reader<PostReducerContext<State, GlobalEnv>, _>
-    /// c.effect.contramapEnvironment { $0.mapEnvironment { $0.auth } }
+    /// c.effect.contramap { $0.mapEnvironment { $0.auth } }
     /// ```
     ///
     /// - Parameter f: A `@Sendable` transformation from `Environment` to `NewEnvironment`.

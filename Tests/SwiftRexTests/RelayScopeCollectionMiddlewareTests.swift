@@ -34,7 +34,7 @@ struct RelayScopeCollectionMiddlewareTests {
 
     private func effect(_ sut: Middleware<AppAction, AppState, Void>, action: AppAction, state: AppState) -> Effect<AppAction> {
         sut.handle(action, PreReducerContext(source: Self.anySource, getter: { state }))
-            .runReader(PostReducerContext(environment: (), getter: { state }))
+            .run(PostReducerContext(environment: (), getter: { state }))
     }
 
     @Test func liftCollectionReEmbedsAtSameElement() {

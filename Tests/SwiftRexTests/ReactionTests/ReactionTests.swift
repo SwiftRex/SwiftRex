@@ -16,14 +16,14 @@ struct SuperviseTests {
 
     /// The channels a behavior supervises for `state` (Void environment) — `nil` supervisor ⇒ `[]`.
     private func channels(_ behavior: Behavior<A, S, Void>, _ state: S) -> [Channel<A>] {
-        behavior.supervisor?(state).runReader(()) ?? []
+        behavior.supervisor?(state).run(()) ?? []
     }
 
     /// Generic resolver for the lifted behaviors (varied state/environment types).
     private func resolve<Act: Sendable, St: Sendable, Env: Sendable>(
         _ behavior: Behavior<Act, St, Env>, _ state: St, _ env: Env
     ) -> [Channel<Act>] {
-        behavior.supervisor?(state).runReader(env) ?? []
+        behavior.supervisor?(state).run(env) ?? []
     }
 
     nonisolated private func channel(_ id: String) -> Channel<A> {
