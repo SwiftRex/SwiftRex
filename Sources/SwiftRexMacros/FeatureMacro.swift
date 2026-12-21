@@ -17,7 +17,7 @@ import SwiftSyntaxMacros
 ///   (made once per view identity and kept by the generated `FeatureRoot` view) over an environment-aware
 ///   projection, signalling through `strategy:` (default `.automatic`: Observation on iOS 17+, Combine below;
 ///   nothing is gated).
-/// - `ExtensionMacro` — generates the `Feature` conformance when the type has a view (a `Content`, or a
+/// - `ExtensionMacro` — generates the `Feature` conformance (one extension per protocol the compiler asks about: `Feature`, `HasBehavior`, `ViewFactory`) when the type has a view (a `Content`, or a
 ///   hand-written `view`); a view-less feature is a behavior only and gets no `Feature` conformance. Nothing is
 ///   availability-gated: the view store picks Observation or Combine at runtime.
 ///
@@ -143,17 +143,22 @@ public struct FeatureMacro: MemberAttributeMacro, MemberMacro, ExtensionMacro {
     ) throws -> [ExtensionDeclSyntax] {
         guard declaration.is(EnumDeclSyntax.self) else { return [] }
 
-        // Only a view-bearing feature (a `Content`, or a hand-written `view`) conforms — to `Feature`. A
-        // view-less feature is a behavior only and is NOT auto-conformed: `Feature` refines
-        // `HasBehavior`, and a single extension role cannot both list `Feature` (needed here) and emit a
-        // bare `HasBehavior` (the compiler rejects both co-listing the refinement pair AND emitting an
-        // unlisted super protocol). A view-less feature already has `behavior()`, so it can declare
+        // Only a view-bearing feature (a `Content`, or a hand-written `view`) conforms. A view-less feature
+        // is a behavior only and is NOT auto-conformed; it already has `behavior()`, so it can declare
         // `: HasBehavior` itself in one line when it needs to be used generically.
         guard hasNestedType("Content", in: declaration) || hasFunction("view", in: declaration) else {
             return []
         }
-        let conformance: DeclSyntax = "extension \(raw: type.trimmedDescription): Feature {}"
-        return conformance.as(ExtensionDeclSyntax.self).map { [$0] } ?? []
+        // The role lists `Feature` AND the two protocols it refines. The compiler expands an extension macro
+        // only when it asks whether the type conforms to a listed protocol; from another file of the module
+        // it asks about `HasBehavior` / `ViewFactory` directly (`Scope.behavior(of:)`, `view(of:…)`), so with
+        // `Feature` alone listed the conformance was never seen there (#239). `protocols` holds the listed
+        // ones the type doesn't conform to yet, and each gets its own extension: emitting only `: Feature`
+        // for a lookup of `HasBehavior` is rejected, and a protocol the user already declared is never
+        // in `protocols`, so it is never restated.
+        return protocols
+            .map { "extension \(raw: type.trimmedDescription): \(raw: $0.trimmedDescription) {}" as DeclSyntax }
+            .compactMap { $0.as(ExtensionDeclSyntax.self) }
     }
 
     // MARK: - MemberAttributeMacro

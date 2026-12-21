@@ -62,6 +62,6 @@
     /// ```
     @attached(member, names: named(initialState), named(view), named(FeatureRoot), named(ViewState), named(ViewAction), named(Environment))
     @attached(memberAttribute)
-    @attached(extension, conformances: Feature)
+    @attached(extension, conformances: Feature, HasBehavior, ViewFactory)
     public macro Feature(strategy: ViewStrategy = .automatic) = #externalMacro(module: "SwiftRexMacros", type: "FeatureMacro")
 #endif
