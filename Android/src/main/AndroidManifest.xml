@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- The highest order comes first: before other providers, and before Application.onCreate. -->
+        <provider
+            android:name="org.swiftrex.android.SwiftLoader"
+            android:authorities="${applicationId}.swiftrex.loader"
+            android:exported="false"
+            android:initOrder="2147483647" />
+    </application>
+</manifest>
