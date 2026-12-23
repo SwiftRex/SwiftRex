@@ -84,3 +84,6 @@ public enum Movies {
     #endif
 }
 ```
+
+Keep `ViewState`, `ViewAction`, `Environment` and `initialState(with:)` outside `#if`, or declare them in every branch of
+one with an `#else`. A feature with no view on any platform needs nothing: it conforms to `HasBehavior`.

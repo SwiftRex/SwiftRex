@@ -18,7 +18,7 @@ import SwiftSyntaxMacros
 ///   projection, signalling through `strategy:` (default `.automatic`: Observation on iOS 17+, Combine below;
 ///   nothing is gated).
 /// - `ExtensionMacro` — generates the `Feature` conformance (one extension per protocol the compiler asks about: `Feature`, `HasBehavior`, `ViewFactory`) when the type has a view (a `Content`, or a
-///   hand-written `view`); a view-less feature is a behavior only and gets no `Feature` conformance. Nothing is
+///   hand-written `view`); a view-less feature is a behavior only and conforms to `HasBehavior`. Nothing is
 ///   availability-gated: the view store picks Observation or Combine at runtime.
 ///
 /// **Access follows the `enum`'s own modifier** — a `public enum` gets `public` members; a plain `enum`
@@ -53,9 +53,9 @@ public struct FeatureMacro: MemberAttributeMacro, MemberMacro, ExtensionMacro {
 
         // `initialState(with:)` defaults to `State.init()` for the common Void-seed case. Only
         // synthesise when there is a nested `State`, no custom `Input` seed, and no user override.
-        if hasNestedType("State", in: declaration),
-           !hasNestedType("Input", in: declaration),
-           !hasInitialState(in: declaration) {
+        if hasMember(in: declaration, where: isType("State")),
+           !hasMember(in: declaration, where: isType("Input")),
+           !isWritten("initialState", in: declaration, node: node, context: context, where: isFunction("initialState")) {
             members.append("\(raw: access)static func initialState(with _: Void) -> State { .init() }")
         }
 
@@ -63,19 +63,19 @@ public struct FeatureMacro: MemberAttributeMacro, MemberMacro, ExtensionMacro {
         // alias them to `State`/`Action` so the view (and `@BoundTo`) see the domain types directly —
         // no distinct view state, no map boilerplate, no projection indirection. Declare a `ViewState`
         // struct only when the UI needs a different shape (e.g. an Int formatted as a String).
-        if !hasNestedType("ViewState", in: declaration) {
+        if !isWritten("ViewState", in: declaration, node: node, context: context, where: isType("ViewState")) {
             members.append("\(raw: access)typealias ViewState = State")
         }
-        if !hasNestedType("ViewAction", in: declaration) {
+        if !isWritten("ViewAction", in: declaration, node: node, context: context, where: isType("ViewAction")) {
             members.append("\(raw: access)typealias ViewAction = Action")
         }
         // `Environment` is optional too: a feature with no dependencies can omit it and gets `Void`.
-        if !hasNestedType("Environment", in: declaration) {
+        if !isWritten("Environment", in: declaration, node: node, context: context, where: isType("Environment")) {
             members.append("\(raw: access)typealias Environment = Void")
         }
 
         // The erased entry — generated only when the feature has a `Content` view.
-        if generatesView, hasNestedType("Content", in: declaration) {
+        if generatesView, hasMember(in: declaration, where: isType("Content")) {
             members.append(viewMember(access: access, node: node, declaration: declaration))
             members.append(rootMember())
         }
@@ -142,8 +142,8 @@ public struct FeatureMacro: MemberAttributeMacro, MemberMacro, ExtensionMacro {
 
     /// Generates the protocol conformance. A feature that builds a view — it has a `Content` (the macro
     /// generates `view()`) or a hand-written `view` — conforms to `Feature`; a view-less feature is a
-    /// behavior only and gets no conformance (it can declare `: HasBehavior` itself). Ungated, like the
-    /// generated `view()` — the view store picks Observation or Combine at runtime.
+    /// behavior only and conforms to `HasBehavior`. Ungated, like the generated `view()` — the view store
+    /// picks Observation or Combine at runtime.
     public static func expansion(
         of node: AttributeSyntax,
         attachedTo declaration: some DeclGroupSyntax,
@@ -153,12 +153,9 @@ public struct FeatureMacro: MemberAttributeMacro, MemberMacro, ExtensionMacro {
     ) throws -> [ExtensionDeclSyntax] {
         guard declaration.is(EnumDeclSyntax.self) else { return [] }
 
-        // Only a view-bearing feature (a `Content`, or a hand-written `view`) conforms. A view-less feature
-        // is a behavior only and is NOT auto-conformed; it already has `behavior()`, so it can declare
-        // `: HasBehavior` itself in one line when it needs to be used generically.
-        guard hasNestedType("Content", in: declaration) || hasFunction("view", in: declaration) else {
-            return []
-        }
+        // A `Content`, or a hand-written `view`, makes it a full `Feature`; without one it is a behavior only. The
+        // same rule everywhere, so a daemon's feature conforms to the same thing on macOS and on Linux.
+        let hasView = hasMember(in: declaration, where: isType("Content")) || hasMember(in: declaration, where: isFunction("view"))
         // The role lists `Feature` AND the two protocols it refines. The compiler expands an extension macro
         // only when it asks whether the type conforms to a listed protocol; from another file of the module
         // it asks about `HasBehavior` / `ViewFactory` directly (`Scope.behavior(of:)`, `view(of:…)`), so with
@@ -167,6 +164,7 @@ public struct FeatureMacro: MemberAttributeMacro, MemberMacro, ExtensionMacro {
         // for a lookup of `HasBehavior` is rejected, and a protocol the user already declared is never
         // in `protocols`, so it is never restated.
         return protocols
+            .filter { hasView || $0.trimmedDescription.split(separator: ".").last == "HasBehavior" }
             .map { "extension \(raw: type.trimmedDescription): \(raw: $0.trimmedDescription) {}" as DeclSyntax }
             .compactMap { $0.as(ExtensionDeclSyntax.self) }
     }
@@ -257,23 +255,51 @@ public struct FeatureMacro: MemberAttributeMacro, MemberMacro, ExtensionMacro {
         }
     }
 
-    /// The members of `declaration`, those inside `#if` included: a feature shared with a platform without SwiftUI
-    /// has its `Content` there.
-    private static func members(of declaration: some DeclGroupSyntax) -> [DeclSyntax] {
-        flattened(declaration.memberBlock.members)
+    /// Whether `declaration` has a member that `matches`, under a condition or not. Enough for the view: what is
+    /// generated from it exists only where SwiftUI does.
+    private static func hasMember(in declaration: some DeclGroupSyntax, where matches: (DeclSyntax) -> Bool) -> Bool {
+        presence(in: declaration.memberBlock.members, where: matches) != .never
     }
 
-    private static func flattened(_ items: MemberBlockItemListSyntax) -> [DeclSyntax] {
-        items.flatMap { item in
-            item.decl.as(IfConfigDeclSyntax.self)?
-                .clauses
-                .flatMap { $0.elements?.as(MemberBlockItemListSyntax.self).map(flattened) ?? [] }
-                ?? [item.decl]
+    /// Whether the author wrote a member that otherwise gets a default. A macro can't tell which branch of an `#if`
+    /// is compiled, so a member in only some of them is an error: neither writing the default nor leaving it out is
+    /// right on every platform.
+    private static func isWritten(
+        _ name: String,
+        in declaration: some DeclGroupSyntax,
+        node: AttributeSyntax,
+        context: some MacroExpansionContext,
+        where matches: (DeclSyntax) -> Bool
+    ) -> Bool {
+        let written = presence(in: declaration.memberBlock.members, where: matches)
+        if written == .sometimes {
+            context.diagnose(Diagnostic(node: node, message: FeatureDiagnostic.onlyInSomeBranches(name)))
         }
+        return written != .never
     }
 
-    private static func hasNestedType(_ name: String, in declaration: some DeclGroupSyntax) -> Bool {
-        members(of: declaration).contains { decl in
+    private enum Presence { case always, sometimes, never }
+
+    /// In which builds `items` have a member that `matches`: an `#if` has it always when all its branches do and one
+    /// of them is `#else`.
+    private static func presence(in items: MemberBlockItemListSyntax, where matches: (DeclSyntax) -> Bool) -> Presence {
+        let each = items.map { item -> Presence in
+            guard let condition = item.decl.as(IfConfigDeclSyntax.self) else {
+                return matches(item.decl) ? .always : .never
+            }
+            let branches = condition.clauses.map { clause -> Presence in
+                clause.elements?.as(MemberBlockItemListSyntax.self).map { presence(in: $0, where: matches) } ?? .never
+            }
+            let hasElse = condition.clauses.contains { $0.poundKeyword.tokenKind == .poundElse }
+            if branches.allSatisfy({ $0 == .never }) { return .never }
+            return hasElse && branches.allSatisfy { $0 == .always } ? .always : .sometimes
+        }
+        if each.contains(.always) { return .always }
+        return each.contains(.sometimes) ? .sometimes : .never
+    }
+
+    private static func isType(_ name: String) -> (DeclSyntax) -> Bool {
+        { decl in
             decl.as(StructDeclSyntax.self)?.name.text == name
                 || decl.as(EnumDeclSyntax.self)?.name.text == name
                 || decl.as(ClassDeclSyntax.self)?.name.text == name
@@ -282,21 +308,15 @@ public struct FeatureMacro: MemberAttributeMacro, MemberMacro, ExtensionMacro {
         }
     }
 
+    private static func isFunction(_ name: String) -> (DeclSyntax) -> Bool {
+        { $0.as(FunctionDeclSyntax.self)?.name.text == name }
+    }
+
     private static func hasNestedStruct(_ name: String, in declaration: some DeclGroupSyntax) -> Bool {
-        members(of: declaration).contains { $0.as(StructDeclSyntax.self)?.name.text == name }
+        hasMember(in: declaration) { $0.as(StructDeclSyntax.self)?.name.text == name }
     }
 
     private static func hasNestedEnum(_ name: String, in declaration: some DeclGroupSyntax) -> Bool {
-        members(of: declaration).contains { $0.as(EnumDeclSyntax.self)?.name.text == name }
-    }
-
-    private static func hasInitialState(in declaration: some DeclGroupSyntax) -> Bool {
-        hasFunction("initialState", in: declaration)
-    }
-
-    private static func hasFunction(_ name: String, in declaration: some DeclGroupSyntax) -> Bool {
-        members(of: declaration).contains {
-            $0.as(FunctionDeclSyntax.self)?.name.text == name
-        }
+        hasMember(in: declaration) { $0.as(EnumDeclSyntax.self)?.name.text == name }
     }
 }
