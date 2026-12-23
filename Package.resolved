@@ -1,13 +1,13 @@
 {
-  "originHash" : "473c9d5e36411c9642f13cd1bca83a66433c1b4d811ff34d9158860f03cc8673",
+  "originHash" : "bfd401681e33213c5602681ce2a73c6eeb01e4be6b7351a50dcfbd1aa81f06fd",
   "pins" : [
     {
       "identity" : "fp",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/luizmb/FP.git",
       "state" : {
-        "revision" : "9d9f1cb32a1e959888d4b0e46406920b19d5a4bf",
-        "version" : "4.0.0"
+        "revision" : "5b44b934eac2ab8547cf47e4ffc68df8eb432947",
+        "version" : "4.1.0"
       }
     },
     {
@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/luizmb/ReactiveConcurrency.git",
       "state" : {
-        "revision" : "824590817c1061a5257d74916f4552852b4c4818",
-        "version" : "3.0.0"
+        "revision" : "177665d4ce3098f0148e08faec70e9a51c8112eb",
+        "version" : "3.1.0"
       }
     },
     {
