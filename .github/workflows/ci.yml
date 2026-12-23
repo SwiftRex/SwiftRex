@@ -69,6 +69,21 @@ jobs:
       - name: Test
         run: swift test --enable-all-traits 2>&1
 
+  # Cross-compiles with the Swift Android SDK and runs the suites on an emulator the action provisions.
+  # Linking them also notices a toolchain that drops the libdispatch hooks `CSwiftRexAndroid` needs. Only the
+  # ReactiveConcurrency bridge is on: ReactiveSwift doesn't build for Android.
+  test-android:
+    name: Build & Test (Android)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build and test on Android
+        uses: skiptools/swift-android-action@v2
+        with:
+          swift-build-flags: --traits ReactiveConcurrency
+          free-disk-space: true
+
   # Non-gating: builds and runs the nested BenchmarkSuite package (which pulls in
   # package-benchmark + jemalloc — kept out of the main package). `continue-on-error`
   # ensures it never blocks a PR; it exists to surface dispatch-throughput and
