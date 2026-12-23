@@ -35,6 +35,8 @@ core and every non-Apple product build on Linux.
 - **Effects:** scheduling (`replacing`, `cancelInFlight`, throttle, debounce, delays on an injected clock),
   long-lived `Channel`s, state-driven supervision, per-element effect scoping in collection lifts.
 - `ElementAction`, `Rig` / `Transceiver`, an injectable `Clock`, `ActionSource` on every dispatch.
+- **Android:** making a `Store` has the UI thread's `Looper` run Swift's main queue, so effects reach the store with
+  nothing to set up. The Swift library must be loaded on the UI thread.
 
 ### Bridges
 - `SwiftRex.SwiftConcurrency`, `SwiftRex.Combine`, `SwiftRex.RxSwift`, `SwiftRex.ReactiveSwift`,

@@ -44,11 +44,23 @@ let package = Package(
         .package(url: "https://github.com/swiftlang/swift-docc-plugin", from: "1.4.0")
     ],
     targets: [
+        // MARK: - Android's main queue (empty elsewhere)
+
+        .target(
+            name: "CSwiftRexAndroid",
+            path: "Sources/CSwiftRexAndroid",
+            linkerSettings: [
+                .linkedLibrary("android", .when(platforms: [.android])),
+                .linkedLibrary("log", .when(platforms: [.android]))
+            ]
+        ),
+
         // MARK: - Core
 
         .target(
             name: "SwiftRex",
             dependencies: [
+                .target(name: "CSwiftRexAndroid", condition: .when(platforms: [.android])),
                 .product(name: "CoreFP", package: "FP"),
                 .product(name: "DataStructure", package: "FP"),
                 .product(name: "Hourglass", package: "Hourglass")

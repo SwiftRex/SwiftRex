@@ -4,6 +4,9 @@ import CoreFP
 import DataStructure
 import Foundation
 import Hourglass
+#if os(Android)
+    import CSwiftRexAndroid
+#endif
 
 /// The sole owner of mutable `State` and the central coordinator of the three-phase dispatch pipeline.
 ///
@@ -83,6 +86,11 @@ import Hourglass
 /// Dispatching from inside an effect re-enters the pipeline on `@MainActor` via `Task`, and the
 /// `isProcessing` guard defers it behind any in-progress action, so reentrancy is always safe —
 /// effects never interleave with, or nest inside, an in-progress dispatch.
+///
+/// ## Android
+///
+/// Making a store has the UI thread's `Looper` run Swift's main queue, so effects reach the store there as they do
+/// on Apple platforms. The library holding the Swift code must be loaded on the UI thread.
 ///
 /// - Note: `@unchecked Sendable` is used because the mutable stored properties (`state`, the
 ///   `lazy` engine, observers, etc.) are only accessed on `@MainActor`, but Swift cannot statically
@@ -197,6 +205,11 @@ public final class Store<Action: Sendable, State: Sendable, Environment: Sendabl
         self.behavior = behavior
         self.environment = environment
         resolvedClock = clock(environment).eraseToAnyClock()
+        #if os(Android)
+            // Effects come back through the main queue, which nobody drains on Android: the UI thread belongs to
+            // its Looper. Without this, their actions never arrive, and nothing says so.
+            swiftrex_attach_main_queue_to_looper()
+        #endif
         // Activate the state-driven channels implied by the initial state (no dispatch needed). A
         // behavior that never supervises is a true bypass — `reconcileSupervised` is never called.
         if behavior.supervises { reconcileSupervised() }
