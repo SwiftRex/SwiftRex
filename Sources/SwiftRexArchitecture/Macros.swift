@@ -43,7 +43,7 @@
     ///
     /// **The `Feature` conformance is generated:** a feature that has a view (a `Content`, or a
     /// hand-written `view(store:environment:)`) conforms to ``Feature``; a view-less feature is a
-    /// behavior only and gets no `Feature` conformance (never availability-gated). You no longer write
+    /// behavior only and conforms to ``HasBehavior`` (never availability-gated). You no longer write
     /// `extension X: Feature {}` by hand.
     ///
     /// ```swift
@@ -68,7 +68,8 @@
     public macro Feature(strategy: ViewStrategy = .automatic) = #externalMacro(module: "SwiftRexMacros", type: "FeatureMacro")
 #else
     /// Turns a feature `enum` into a feature without a view: `@ApplyOptics` on its nested types, `initialState(with:)`
-    /// and the `ViewState`/`ViewAction`/`Environment` aliases when not written, and the ``Feature`` conformance.
+    /// and the `ViewState`/`ViewAction`/`Environment` aliases when not written, and the conformance:
+    /// ``Feature`` when it has a `Content` for the platforms with SwiftUI, ``HasBehavior`` when it has none anywhere.
     ///
     /// The same declaration serves both sides, with the view where SwiftUI is:
     ///
@@ -81,6 +82,9 @@
     ///     #endif
     /// }
     /// ```
+    ///
+    /// Only the view may sit under a condition of its own. `ViewState`, `ViewAction`, `Environment` and
+    /// `initialState(with:)` go outside `#if`, or in every branch of one with an `#else`.
     @attached(member, names: named(initialState), named(ViewState), named(ViewAction), named(Environment))
     @attached(memberAttribute)
     @attached(extension, conformances: Feature, HasBehavior)

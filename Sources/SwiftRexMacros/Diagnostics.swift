@@ -4,11 +4,14 @@ import SwiftDiagnostics
 
 enum FeatureDiagnostic: DiagnosticMessage {
     case mustBeEnum
+    case onlyInSomeBranches(String)
 
     var message: String {
         switch self {
         case .mustBeEnum:
             "@Feature can only be applied to an enum"
+        case let .onlyInSomeBranches(name):
+            "@Feature can't tell which #if branch is compiled: declare '\(name)' outside #if, or in every branch, #else included"
         }
     }
 

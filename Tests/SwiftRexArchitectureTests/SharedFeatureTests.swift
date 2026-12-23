@@ -38,13 +38,33 @@ enum SharedCounter {
     struct SharedCounterView: View { var body: some View { Text(viewStore.state.text) } }
 #endif
 
+// A feature with no view anywhere (a daemon's), whose environment differs per platform: every branch has one.
+@Feature
+enum Daemon {
+    struct State: Sendable, Equatable { var beats = 0 }
+    enum Action: Sendable, Equatable { case beat }
+    #if canImport(SwiftUI)
+        struct Environment: Sendable { var step: Int }
+    #else
+        struct Environment: Sendable { var step: Int }
+    #endif
+
+    static func behavior() -> Behavior<Action, State, Environment> {
+        .handle { action, _ in
+            switch action {
+            case .beat: .reduce { $0.beats += 1 }
+            }
+        }
+    }
+}
+
 // @Prisms/@Lenses require >= fileprivate.
 // swiftlint:disable private_over_fileprivate
 @Prisms
-fileprivate enum SharedAction: Sendable, Equatable { case counter(SharedCounter.Action) }
+fileprivate enum SharedAction: Sendable, Equatable { case counter(SharedCounter.Action), daemon(Daemon.Action) }
 
 @Lenses
-fileprivate struct SharedState: Sendable, Equatable { var counter = SharedCounter.State() }
+fileprivate struct SharedState: Sendable, Equatable { var counter = SharedCounter.State(); var daemon = Daemon.State() }
 // swiftlint:enable private_over_fileprivate
 
 private enum SharedApp: FeatureDomain {
@@ -64,6 +84,13 @@ struct SharedFeatureTests {
         let store = Store(initial: SharedState(), behavior: scope.behavior(of: SharedCounter.self), environment: .init(step: 1))
         store.dispatch(.counter(.inc))
         #expect(store.currentState.counter.count == 1)
+    }
+
+    @Test func aFeatureWithNoViewAnywhereIsLiftedToo() {
+        let daemon = ScopeOf<SharedApp>.action(\.daemon).state(\.daemon).environment { Daemon.Environment(step: $0.step) }
+        let store = Store(initial: SharedState(), behavior: daemon.behavior(of: Daemon.self), environment: .init(step: 1))
+        store.dispatch(.daemon(.beat))
+        #expect(store.currentState.daemon.beats == 1)
     }
 
     @Test func itIsAFeature() {

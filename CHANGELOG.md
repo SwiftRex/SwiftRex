@@ -70,8 +70,9 @@ core and every non-Apple product build on Linux.
   `StackNavigation`, `ModalNavigation`, `SelectionNavigation`.
 - **Without SwiftUI** (Android, Linux, Windows) a feature keeps everything but its view: `@Feature`, `HasBehavior`,
   `Feature`, `Relay.Scope.behavior(of:)`, the navigation reducers, `Presentation`, `PresentationAction` and
-  `liftPresentation`. `@Feature` sees members inside `#if`, so a shared feature declares its `Content` under
-  `#if canImport(SwiftUI)`.
+  `liftPresentation`. `@Feature` sees a view inside `#if`, so a shared feature declares its `Content` under
+  `#if canImport(SwiftUI)`; any other member in only some branches is an error that says so.
+- A `@Feature` with no view conforms to `HasBehavior`, so scopes lift it without writing the conformance.
 
 ### Testing (`SwiftRex.Testing`)
 - `TestStore`: exhaustive `dispatch(_:assert:)` / `receive(\.case)`, effects run through the production effect
