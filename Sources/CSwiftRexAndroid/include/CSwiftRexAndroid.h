@@ -3,6 +3,8 @@
 #ifndef CSWIFTREX_ANDROID_H
 #define CSWIFTREX_ANDROID_H
 
+#include "SwiftRexJNI.h"
+
 #ifdef __ANDROID__
 /// Has Android's UI loop run Swift's main queue. Call it on the UI thread; calling it again does nothing.
 ///

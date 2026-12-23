@@ -20,7 +20,8 @@ let package = Package(
         .library(name: "SwiftRex.ReactiveConcurrency", targets: ["SwiftRexReactiveConcurrency"]),
         .library(name: "SwiftRex.SwiftUI", targets: ["SwiftRexSwiftUI"]),
         .library(name: "SwiftRex.Architecture", targets: ["SwiftRexArchitecture"]),
-        .library(name: "SwiftRex.Testing", targets: ["SwiftRexTesting"])
+        .library(name: "SwiftRex.Testing", targets: ["SwiftRexTesting"]),
+        .library(name: "SwiftRex.Android", targets: ["SwiftRexAndroid"])
     ],
     // Each third-party reactive bridge is behind an opt-in trait. A consumer who only
     // wants one (e.g. RxSwift) enables that trait and SwiftPM resolves/clones ONLY that
@@ -126,6 +127,22 @@ let package = Package(
             path: "Sources/SwiftRexReactiveConcurrency"
         ),
 
+        // MARK: - Android (empty elsewhere): the store and the environment, for Kotlin
+
+        .target(
+            name: "SwiftRexAndroid",
+            dependencies: [
+                "SwiftRex",
+                .target(name: "CSwiftRexAndroid", condition: .when(platforms: [.android])),
+                .product(
+                    name: "ReactiveConcurrency",
+                    package: "ReactiveConcurrency",
+                    condition: .when(traits: ["ReactiveConcurrency"])
+                )
+            ],
+            path: "Sources/SwiftRexAndroid"
+        ),
+
         // MARK: - Macros (implementation — build-time only)
 
         .macro(
@@ -217,6 +234,11 @@ let package = Package(
             name: "SwiftRexReactiveConcurrencyTests",
             dependencies: ["SwiftRexReactiveConcurrency"],
             path: "Tests/SwiftRexReactiveConcurrencyTests"
+        ),
+        .testTarget(
+            name: "SwiftRexAndroidTests",
+            dependencies: ["SwiftRexAndroid", "SwiftRex"],
+            path: "Tests/SwiftRexAndroidTests"
         ),
         .testTarget(
             name: "SwiftRexArchitectureTests",

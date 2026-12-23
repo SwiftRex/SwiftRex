@@ -13,6 +13,7 @@ targets:
   - SwiftRexReactiveConcurrency
   - SwiftRexSwiftUI
   - SwiftRexArchitecture
+  - SwiftRexAndroid
   - SwiftRexTesting
   - SwiftRexTests
   - SwiftRexSwiftConcurrencyTests
@@ -21,6 +22,7 @@ targets:
   - SwiftRexReactiveSwiftTests
   - SwiftRexReactiveConcurrencyTests
   - SwiftRexArchitectureTests
+  - SwiftRexAndroidTests
 
 # Periphery runs its own `swift build --build-tests`; without the traits the gated
 # reactive bridge targets (RxSwift/ReactiveSwift/ReactiveConcurrency) fail to link.

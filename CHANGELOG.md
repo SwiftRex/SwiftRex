@@ -83,6 +83,9 @@ core and every non-Apple product build on Linux.
 ### Android
 - The `Android` folder is a Gradle module that loads the app's Swift library on the UI thread, before the app's own
   code. The *Android* article covers it, the store's lifetime, and following the state from Kotlin.
+- `SwiftRex.Android` and the Gradle module `Android/compose`: a `ViewStore` for Jetpack Compose (`StoreHandle` in Swift),
+  whose `select` redraws only for the part it reads, and Kotlin's `Flow` and `suspend` functions as `Publisher`s for the
+  environment (`KotlinSource` in Kotlin, `KotlinPublisher` in Swift).
 
 ### Packaging
 - Products renamed to `SwiftRex`, `SwiftRex.Operators`, `SwiftRex.SwiftConcurrency`, `SwiftRex.Combine`,
