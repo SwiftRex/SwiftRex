@@ -7,6 +7,7 @@ import SwiftSyntaxMacros
 struct SwiftRexMacrosPlugin: CompilerPlugin {
     let providingMacros: [any Macro.Type] = [
         FeatureMacro.self,
+        ViewlessFeatureMacro.self,
         BoundToMacro.self
     ]
 }

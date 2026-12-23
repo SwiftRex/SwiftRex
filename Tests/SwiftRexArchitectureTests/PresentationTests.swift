@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-#if canImport(SwiftUI)
 import CoreFP
 import FPMacros
 @testable import SwiftRex
@@ -121,4 +120,3 @@ struct PresentationActionPrismsTests {
         #expect(lane.preview(.editor(.dismissed)) == nil)
     }
 }
-#endif

@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-#if canImport(SwiftUI)
 import CoreFP
 import SwiftRex
 
@@ -66,5 +65,3 @@ extension Behavior {
         return Behavior<A.Global, S.Global, E.Global>.combine(control, child)
     }
 }
-
-#endif

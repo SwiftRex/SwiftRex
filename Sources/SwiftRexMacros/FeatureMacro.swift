@@ -33,6 +33,16 @@ public struct FeatureMacro: MemberAttributeMacro, MemberMacro, ExtensionMacro {
         conformingTo protocols: [TypeSyntax],
         in context: some MacroExpansionContext
     ) throws -> [DeclSyntax] {
+        members(of: node, providingMembersOf: declaration, in: context, generatesView: true)
+    }
+
+    /// The generated members; `generatesView` is off where there is no SwiftUI (``ViewlessFeatureMacro``).
+    static func members(
+        of node: AttributeSyntax,
+        providingMembersOf declaration: some DeclGroupSyntax,
+        in context: some MacroExpansionContext,
+        generatesView: Bool
+    ) -> [DeclSyntax] {
         guard declaration.is(EnumDeclSyntax.self) else {
             context.diagnose(Diagnostic(node: node, message: FeatureDiagnostic.mustBeEnum))
             return []
@@ -65,7 +75,7 @@ public struct FeatureMacro: MemberAttributeMacro, MemberMacro, ExtensionMacro {
         }
 
         // The erased entry — generated only when the feature has a `Content` view.
-        if hasNestedType("Content", in: declaration) {
+        if generatesView, hasNestedType("Content", in: declaration) {
             members.append(viewMember(access: access, node: node, declaration: declaration))
             members.append(rootMember())
         }
@@ -247,10 +257,24 @@ public struct FeatureMacro: MemberAttributeMacro, MemberMacro, ExtensionMacro {
         }
     }
 
+    /// The members of `declaration`, those inside `#if` included: a feature shared with a platform without SwiftUI
+    /// has its `Content` there.
+    private static func members(of declaration: some DeclGroupSyntax) -> [DeclSyntax] {
+        flattened(declaration.memberBlock.members)
+    }
+
+    private static func flattened(_ items: MemberBlockItemListSyntax) -> [DeclSyntax] {
+        items.flatMap { item in
+            item.decl.as(IfConfigDeclSyntax.self)?
+                .clauses
+                .flatMap { $0.elements?.as(MemberBlockItemListSyntax.self).map(flattened) ?? [] }
+                ?? [item.decl]
+        }
+    }
+
     private static func hasNestedType(_ name: String, in declaration: some DeclGroupSyntax) -> Bool {
-        declaration.memberBlock.members.contains { member in
-            let decl = member.decl
-            return decl.as(StructDeclSyntax.self)?.name.text == name
+        members(of: declaration).contains { decl in
+            decl.as(StructDeclSyntax.self)?.name.text == name
                 || decl.as(EnumDeclSyntax.self)?.name.text == name
                 || decl.as(ClassDeclSyntax.self)?.name.text == name
                 || decl.as(ActorDeclSyntax.self)?.name.text == name
@@ -259,11 +283,11 @@ public struct FeatureMacro: MemberAttributeMacro, MemberMacro, ExtensionMacro {
     }
 
     private static func hasNestedStruct(_ name: String, in declaration: some DeclGroupSyntax) -> Bool {
-        declaration.memberBlock.members.contains { $0.decl.as(StructDeclSyntax.self)?.name.text == name }
+        members(of: declaration).contains { $0.as(StructDeclSyntax.self)?.name.text == name }
     }
 
     private static func hasNestedEnum(_ name: String, in declaration: some DeclGroupSyntax) -> Bool {
-        declaration.memberBlock.members.contains { $0.decl.as(EnumDeclSyntax.self)?.name.text == name }
+        members(of: declaration).contains { $0.as(EnumDeclSyntax.self)?.name.text == name }
     }
 
     private static func hasInitialState(in declaration: some DeclGroupSyntax) -> Bool {
@@ -271,8 +295,8 @@ public struct FeatureMacro: MemberAttributeMacro, MemberMacro, ExtensionMacro {
     }
 
     private static func hasFunction(_ name: String, in declaration: some DeclGroupSyntax) -> Bool {
-        declaration.memberBlock.members.contains {
-            $0.decl.as(FunctionDeclSyntax.self)?.name.text == name
+        members(of: declaration).contains {
+            $0.as(FunctionDeclSyntax.self)?.name.text == name
         }
     }
 }

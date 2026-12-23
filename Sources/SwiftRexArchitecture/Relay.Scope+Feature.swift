@@ -1,39 +1,41 @@
 // SPDX-License-Identifier: Apache-2.0
 
-#if canImport(Observation) && canImport(SwiftUI)
-    import SwiftRex
+import SwiftRex
+#if canImport(SwiftUI)
     import SwiftRexSwiftUI
     import SwiftUI
+#endif
 
-    // The feature-lift capabilities on ``Relay/Scope``. A scope that re-indexes a feature's `(Action, State, Environment)` into a parent
-    // (its lanes' *local* types match the feature's) drives **both** the app behavior and the router view
-    // from one declared value:
-    //
-    //     static let movies = ScopeOf<AppFeature>
-    //         .action(\.movies).state(\.movies).environment(\.moviesEnv)
-    //     movies.behavior(of: MoviesFeature.self) // fold into the app behavior
-    //     movies.view(of: MoviesFeature.self, from: store, world: world) // build the screen in the router
-    //
-    // The coherence constraints (`…Strategy.Global == …`) restate what the only `Scope` initializer
-    // already guarantees — they give the compiler the same-type knowledge locally.
+// The feature-lift capabilities on ``Relay/Scope``. A scope that re-indexes a feature's `(Action, State, Environment)` into a parent
+// (its lanes' *local* types match the feature's) drives **both** the app behavior and the router view
+// from one declared value:
+//
+//     static let movies = ScopeOf<AppFeature>
+//         .action(\.movies).state(\.movies).environment(\.moviesEnv)
+//     movies.behavior(of: MoviesFeature.self) // fold into the app behavior
+//     movies.view(of: MoviesFeature.self, from: store, world: world) // build the screen in the router
+//
+// The coherence constraints (`…Strategy.Global == …`) restate what the only `Scope` initializer
+// already guarantees — they give the compiler the same-type knowledge locally.
 
-    extension Relay.Scope where
-        ActionStrategy: Relay.ActionAxis.ExtractsProtocol & Relay.ActionAxis.EmbedsProtocol,
-        StateStrategy: Relay.StateAxis.WritesProtocol,
-        EnvironmentStrategy: Relay.EnvironmentAxis.NarrowsProtocol,
-        ActionStrategy.Global == Action,
-        StateStrategy.Global == State,
-        EnvironmentStrategy.Global == Environment {
-        /// Lift `feature`'s behavior through this scope into the parent `(Action, State, Environment)`.
-        /// Available when the child provides a ``HasBehavior`` and this scope's lanes match its local types.
-        public func behavior<F: HasBehavior>(
-            of feature: F.Type
-        ) -> Behavior<Action, State, Environment>
-        where F.Action == ActionStrategy.Local, F.State == StateStrategy.Local, F.Environment == EnvironmentStrategy.Local {
-            F.behavior().lift(self)
-        }
+extension Relay.Scope where
+    ActionStrategy: Relay.ActionAxis.ExtractsProtocol & Relay.ActionAxis.EmbedsProtocol,
+    StateStrategy: Relay.StateAxis.WritesProtocol,
+    EnvironmentStrategy: Relay.EnvironmentAxis.NarrowsProtocol,
+    ActionStrategy.Global == Action,
+    StateStrategy.Global == State,
+    EnvironmentStrategy.Global == Environment {
+    /// Lift `feature`'s behavior through this scope into the parent `(Action, State, Environment)`.
+    /// Available when the child provides a ``HasBehavior`` and this scope's lanes match its local types.
+    public func behavior<F: HasBehavior>(
+        of feature: F.Type
+    ) -> Behavior<Action, State, Environment>
+    where F.Action == ActionStrategy.Local, F.State == StateStrategy.Local, F.Environment == EnvironmentStrategy.Local {
+        F.behavior().lift(self)
     }
+}
 
+#if canImport(SwiftUI)
     extension Relay.Scope where
         ActionStrategy: Relay.ActionAxis.EmbedsProtocol,
         StateStrategy: Relay.StateAxis.ReadsProtocol,

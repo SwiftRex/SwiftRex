@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-#if canImport(SwiftUI)
 import FPMacros
 
 /// The standard action set for a ``Presentation`` slot — the two dismissal edges plus a pass-through for the
@@ -31,5 +30,3 @@ public enum PresentationAction<Child> {
 
 extension PresentationAction: Sendable where Child: Sendable {}
 extension PresentationAction: Equatable where Child: Equatable {}
-
-#endif

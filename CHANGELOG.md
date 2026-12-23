@@ -66,6 +66,10 @@ core and every non-Apple product build on Linux.
   (`.behavior(of:)`) and view (`.view(of:from:world:)`, for total, optional and `Presentation` slots).
 - Navigation reducers: `navigationStack`, `navigationItem`, `navigationSelection` over `@Prisms`
   `StackNavigation`, `ModalNavigation`, `SelectionNavigation`.
+- **Without SwiftUI** (Android, Linux, Windows) a feature keeps everything but its view: `@Feature`, `HasBehavior`,
+  `Feature`, `Relay.Scope.behavior(of:)`, the navigation reducers, `Presentation`, `PresentationAction` and
+  `liftPresentation`. `@Feature` sees members inside `#if`, so a shared feature declares its `Content` under
+  `#if canImport(SwiftUI)`.
 
 ### Testing (`SwiftRex.Testing`)
 - `TestStore`: exhaustive `dispatch(_:assert:)` / `receive(\.case)`, effects run through the production effect
