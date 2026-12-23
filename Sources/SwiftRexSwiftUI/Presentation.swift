@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-#if canImport(SwiftUI)
 /// A three-stage presentation lifecycle — the pure state-machine home for a modal / sheet / destination,
 /// so the *dismissal frame* is a modeled state rather than a view-layer hack.
 ///
@@ -85,5 +84,3 @@ extension Presentation {
 extension Presentation: Sendable where Wrapped: Sendable {}
 extension Presentation: Equatable where Wrapped: Equatable {}
 extension Presentation: Hashable where Wrapped: Hashable {}
-
-#endif

@@ -1,17 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 
-#if canImport(Observation) && canImport(SwiftUI)
-    // A single `import SwiftRexArchitecture` covers everything:
-    // SwiftRex core (StoreType/Behavior/Reducer), @Prisms/@Lenses/@ApplyOptics (FPMacros),
-    // ViewStore/GranularTracking/@OwnedStore/@BoundTo (SwiftRexSwiftUI), Reader (DataStructure), and Observation.
-    @_exported import DataStructure
-    @_exported import FPMacros
+// A single `import SwiftRexArchitecture` covers everything:
+// SwiftRex core (StoreType/Behavior/Reducer), @Prisms/@Lenses/@ApplyOptics (FPMacros),
+// ViewStore/GranularTracking/@OwnedStore/@BoundTo (SwiftRexSwiftUI), Reader (DataStructure), and Observation.
+@_exported import DataStructure
+@_exported import FPMacros
+#if canImport(Observation)
     @_exported import Observation
-    @_exported import SwiftRex
-    @_exported import SwiftRexSwiftUI
+#endif
+@_exported import SwiftRex
+@_exported import SwiftRexSwiftUI
 
-    // MARK: - @Feature macro
+// MARK: - @Feature macro
 
+#if canImport(SwiftUI)
     /// Turns a feature `enum` into a full feature (behavior + view) or a logic-only one (behavior).
     ///
     /// Apply to an `enum` namespace, optionally with a `ViewStrategy` (`strategy:`, default `.automatic` —
@@ -64,4 +66,23 @@
     @attached(memberAttribute)
     @attached(extension, conformances: Feature, HasBehavior, ViewFactory)
     public macro Feature(strategy: ViewStrategy = .automatic) = #externalMacro(module: "SwiftRexMacros", type: "FeatureMacro")
+#else
+    /// Turns a feature `enum` into a feature without a view: `@ApplyOptics` on its nested types, `initialState(with:)`
+    /// and the `ViewState`/`ViewAction`/`Environment` aliases when not written, and the ``Feature`` conformance.
+    ///
+    /// The same declaration serves both sides, with the view where SwiftUI is:
+    ///
+    /// ```swift
+    /// @Feature
+    /// public enum Movies {
+    ///     // State, Action, Environment, behavior(), and any ViewState with its maps: shared
+    ///     #if canImport(SwiftUI)
+    ///         public typealias Content = MoviesView
+    ///     #endif
+    /// }
+    /// ```
+    @attached(member, names: named(initialState), named(ViewState), named(ViewAction), named(Environment))
+    @attached(memberAttribute)
+    @attached(extension, conformances: Feature, HasBehavior)
+    public macro Feature(strategy: ViewStrategy = .automatic) = #externalMacro(module: "SwiftRexMacros", type: "ViewlessFeatureMacro")
 #endif

@@ -18,7 +18,7 @@ The paired SwiftUI view carries `@BoundTo(Feature.self)`, which injects `let vie
 
 This article is the full L0→L4 progression; the [README](https://github.com/SwiftRex/SwiftRex#readme) shows the condensed form — one feature in one screen.
 
-> `@Feature` requires a **Swift 6.3+** toolchain. The macro is not availability-gated, so a `.combine` feature builds to the package floor (iOS 16, macOS 13, tvOS 16, watchOS 9); on Linux/Windows/Android the whole SwiftUI/Observation layer compiles out.
+> `@Feature` requires a **Swift 6.3+** toolchain. The macro is not availability-gated, so a `.combine` feature builds to the package floor (iOS 16, macOS 13, tvOS 16, watchOS 9); on Linux/Windows/Android the views compile out and the rest stays: `@Feature` generates no `view(store:environment:)`, and scopes, `behavior(of:)`, `Presentation` and the navigation reducers work as everywhere. Put a shared feature's `Content` inside `#if canImport(SwiftUI)`.
 
 ## What the macro needs
 
