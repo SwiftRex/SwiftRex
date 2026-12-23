@@ -112,3 +112,7 @@ Thumbs.db
 
 .claude/settings.local.json
 .claude/
+
+# Gradle (Android/)
+.gradle/
+local.properties

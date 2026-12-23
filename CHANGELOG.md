@@ -73,6 +73,10 @@ core and every non-Apple product build on Linux.
   injectable test clock. It is a `StoreType`: project it, or make `testStore.viewStore()` and run a real view
   against it.
 
+### Android
+- The `Android` folder is a Gradle module that loads the app's Swift library on the UI thread, before the app's own
+  code. The *Android* article covers it, the store's lifetime, and following the state from Kotlin.
+
 ### Packaging
 - Products renamed to `SwiftRex`, `SwiftRex.Operators`, `SwiftRex.SwiftConcurrency`, `SwiftRex.Combine`,
   `SwiftRex.RxSwift`, `SwiftRex.ReactiveSwift`, `SwiftRex.ReactiveConcurrency`, `SwiftRex.SwiftUI`,

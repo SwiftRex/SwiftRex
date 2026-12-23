@@ -92,3 +92,14 @@ jobs:
       - name: Run benchmarks
         working-directory: BenchmarkSuite
         run: swift package --disable-sandbox benchmark --no-progress
+
+  # The Gradle module that loads an app's Swift library (Android/).
+  android-loader:
+    name: Android loader module
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build
+        working-directory: Android
+        run: gradle --no-daemon assembleRelease lintRelease

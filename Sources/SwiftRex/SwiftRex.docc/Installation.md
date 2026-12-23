@@ -37,7 +37,8 @@ targets: [
 Omit `traits:` entirely if you use none of the three third-party bridges — then
 RxSwift/ReactiveSwift/ReactiveConcurrency are never even resolved.
 
-Supported platforms: macOS 13+, iOS 16+, tvOS 16+, watchOS 9+, visionOS 1+, and Linux (Swift 6.3+).
+Supported platforms: macOS 13+, iOS 16+, tvOS 16+, watchOS 9+, visionOS 1+, Linux (Swift 6.3+), and
+Android (API level 28+, see <doc:Android>).
 `SwiftRex`, `SwiftRex.Operators`, `SwiftRex.SwiftConcurrency`, and `SwiftRex.Testing` are fully cross-platform
 including Linux; `SwiftRex.Combine` and `SwiftRex.SwiftUI` (and the view side of `SwiftRex.Architecture`) require
 Apple platforms.

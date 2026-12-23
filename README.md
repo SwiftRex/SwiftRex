@@ -6,7 +6,7 @@
 ![Build Status](https://github.com/SwiftRex/SwiftRex/actions/workflows/ci.yml/badge.svg?branch=main)
 [![Swift Package Manager compatible](https://img.shields.io/badge/Swift%20Package%20Manager-compatible-orange.svg)](https://swiftpackageindex.com/SwiftRex/SwiftRex)
 [![](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2FSwiftRex%2FSwiftRex%2Fbadge%3Ftype%3Dswift-versions)](https://swiftpackageindex.com/SwiftRex/SwiftRex)
-[![Platform support](https://img.shields.io/badge/platform-iOS%20%7C%20watchOS%20%7C%20tvOS%20%7C%20macOS%20%7C%20visionOS%20%7C%20Linux-252532.svg)](https://github.com/SwiftRex/SwiftRex)
+[![Platform support](https://img.shields.io/badge/platform-iOS%20%7C%20watchOS%20%7C%20tvOS%20%7C%20macOS%20%7C%20visionOS%20%7C%20Linux%20%7C%20Android-252532.svg)](https://github.com/SwiftRex/SwiftRex)
 [![License Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](https://github.com/SwiftRex/SwiftRex/blob/main/LICENSE)
 
 SwiftRex is a [Redux](https://redux.js.org/basics/data-flow)-style unidirectional-dataflow framework for Swift. One `Store` owns your app's state. Views dispatch **actions**; pure **behaviors** describe how state changes and which effects run; the Store — the only thing that executes anything — applies them. It works with the async runtime you already use: Swift Concurrency, Combine, [RxSwift](https://github.com/ReactiveX/RxSwift), [ReactiveSwift](https://github.com/ReactiveCocoa/ReactiveSwift) or [ReactiveConcurrency](https://github.com/luizmb/ReactiveConcurrency).
@@ -15,7 +15,7 @@ SwiftRex is a [Redux](https://redux.js.org/basics/data-flow)-style unidirectiona
 - **Nowhere to hide a side effect** — everything but the Store is an inert, composable value.
 - **No races** — every event is an action, processed in order on the main actor, synchronously in the same run loop.
 - **Testable without mocks** — dependencies are plain closures; logic is pure functions.
-- **Modular** — features are written against their own small types and *lifted* into the app; they run on Apple platforms and Linux.
+- **Modular** — features are written against their own small types and *lifted* into the app; they run on Apple platforms, Linux and Android.
 
 This README is the tour. The [DocC catalog](https://swiftrex.ios.lu/documentation/swiftrex) goes deeper — and, if you want it, [into the algebra](https://swiftrex.ios.lu/documentation/swiftrex/algebra).
 
@@ -91,7 +91,7 @@ The `App` keeps the real `Store` as a plain `let` — it is dispatched to and fo
 
 # Installation
 
-Swift Package Manager, Swift 6.3+. macOS 13+, iOS 16+, tvOS 16+, watchOS 9+, visionOS, Linux.
+Swift Package Manager, Swift 6.3+. macOS 13+, iOS 16+, tvOS 16+, watchOS 9+, visionOS, Linux, Android (API level 28+).
 
 ```swift
 dependencies: [
