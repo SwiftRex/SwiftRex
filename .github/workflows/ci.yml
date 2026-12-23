@@ -108,9 +108,9 @@ jobs:
         working-directory: BenchmarkSuite
         run: swift package --disable-sandbox benchmark --no-progress
 
-  # The Gradle module that loads an app's Swift library (Android/).
-  android-loader:
-    name: Android loader module
+  # The Gradle modules an app includes (Android/): the one that loads its Swift library, and the view store for Compose.
+  android-modules:
+    name: Android Gradle modules
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
